@@ -138,15 +138,16 @@ pub fn prop_insert_insert(t: Tree, k: i32, kp: i32, v: i32, vp: i32) -> Option<b
     })
 }
 
+/// insert k v (delete k' t) =~= if k == k' then insert k v t else delete k' (insert k v t)
 pub fn prop_insert_delete(t: Tree, k: i32, kp: i32, v: i32) -> Option<bool> {
     is_rbt(&t).implies(|| {
-        let t1 = insert(k, v, t.clone());
-        let t2 = delete(kp, t.clone())?;
-
-        Some(
-            to_list(&delete(kp, insert(k, v, t.clone()))?)
-                == to_list(if k == kp { &t1 } else { &t2 }),
-        )
+        let lhs = insert(k, v, delete(kp, t.clone())?);
+        let rhs = if k == kp {
+            insert(k, v, t.clone())
+        } else {
+            delete(kp, insert(k, v, t.clone()))?
+        };
+        Some(to_list(&lhs) == to_list(&rhs))
     })
 }
 
